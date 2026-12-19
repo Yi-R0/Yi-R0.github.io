@@ -6,59 +6,111 @@
 <meta name="claude:search" content="A personal tracker with a home screen of tappable sections. The Study section logs revision sessions for Maths, Chemistry and Economics, shows weekly hours against a target, a streak and a seven-day chart. A Topics page lists every topic for each subject with a red, amber, purple or green rating, tick boxes and past-paper counts. Other sections such as Prayer and Exercise are placeholders for now. Similar to a habit tracker or study log.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
-:root{--bg:#F4F5F9;--card:#fff;--ink:#1B2439;--mut:#6B7185;--line:#E2E4EC;--maths:#2F6FA8;--chem:#2E8A66;--econ:#B4862B;--acc:#1B2439;--accink:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12151F;--card:#1C2130;--ink:#EDEFF6;--mut:#9AA1B8;--line:#2C3248;--maths:#6AAAE0;--chem:#5CC49A;--econ:#E0B75A;--acc:#EDEFF6;--accink:#12151F;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#12151F;--card:#1C2130;--ink:#EDEFF6;--mut:#9AA1B8;--line:#2C3248;--maths:#6AAAE0;--chem:#5CC49A;--econ:#E0B75A;--acc:#EDEFF6;--accink:#12151F;color-scheme:dark}
+:root{--bg:#F5F6FA;--card:#fff;--ink:#161B2E;--mut:#6B7185;--line:#E6E8F0;--soft:#F0F2F8;--maths:#2F6FA8;--chem:#2E8A66;--econ:#B4862B;--acc:#161B2E;--accink:#fff;--shadow:0 1px 2px rgba(16,24,40,.04),0 4px 12px rgba(16,24,40,.05);--radius:14px;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F121B;--card:#181D2C;--ink:#EEF0F7;--mut:#9AA1B8;--line:#262C40;--soft:#1E2434;--maths:#6AAAE0;--chem:#5CC49A;--econ:#E0B75A;--acc:#EEF0F7;--accink:#0F121B;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0F121B;--card:#181D2C;--ink:#EEF0F7;--mut:#9AA1B8;--line:#262C40;--soft:#1E2434;--maths:#6AAAE0;--chem:#5CC49A;--econ:#E0B75A;--acc:#EEF0F7;--accink:#0F121B;color-scheme:dark}
 *{box-sizing:border-box}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.45}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased}
 html{font-size:clamp(13px,.6vw + 7px,16px)}
-.wrap{max-width:1400px;margin:0 auto;padding:20px 20px 60px}
-@media(min-width:900px){#app{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;align-items:start}#app>h1,#app>.sub,#app>.back,#app>h2,#app>.tiles{grid-column:1/-1}.tiles{grid-template-columns:repeat(3,1fr)}.tiles .tile.big{grid-column:auto}}
+.wrap{max-width:1400px;margin:0 auto;padding:22px 20px 70px}
+@media(min-width:900px){#app{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;align-items:start}#app>h1,#app>.sub,#app>.back,#app>h2,#app>.tiles,#app>.summary,#app>.filters{grid-column:1/-1}.tiles{grid-template-columns:repeat(3,1fr)}.tiles .tile.big{grid-column:auto}}
 @media(min-width:1500px){#app{grid-template-columns:repeat(3,1fr)}}
-h1{font-size:1.5rem;margin:0 0 4px}h2{font-size:.98rem;margin:0 0 10px}
-.sub{color:var(--mut);margin:0 0 18px;font-size:.88rem}
-.back{display:inline-block;color:var(--mut);text-decoration:none;font-size:.85rem;margin-bottom:12px}
-.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.tile{display:block;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
-.tile:hover{border-color:var(--ink)}
-.tile .ic{font-size:1.45rem}.tile b{display:block;margin-top:6px}
-.tile small{color:var(--mut);display:block;margin-top:2px}
+h1{font-size:1.55rem;margin:0 0 4px;letter-spacing:-.01em}
+h2{font-size:.98rem;margin:0 0 10px;letter-spacing:-.005em}
+.sub{color:var(--mut);margin:0 0 20px;font-size:.88rem}
+.back{display:inline-block;color:var(--mut);text-decoration:none;font-size:.85rem;margin-bottom:14px;transition:color .15s}
+.back:hover{color:var(--ink)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:6px}
+.tile{display:block;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);transition:border-color .15s,transform .15s}
+.tile:hover{border-color:var(--mut);transform:translateY(-1px)}
+.tile .ic{font-size:1.5rem;display:block;line-height:1}
+.tile b{display:block;margin-top:8px;font-size:.95rem}
+.tile small{color:var(--mut);display:block;margin-top:2px;font-size:.82rem}
 .tile.big{grid-column:1/-1}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
-.bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden}
-.bar i{display:block;height:100%;background:var(--acc);border-radius:6px}
-.row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}
-.big-n{font-size:1.5rem;font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
+.bar{height:8px;background:var(--soft);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:6px;transition:width .3s}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px}
+.big-n{font-size:1.55rem;font-weight:700;letter-spacing:-.01em}
 .subj{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.subj>div{border-left:4px solid;padding:6px 10px;background:var(--bg);border-radius:6px}
-.subj b{display:block;font-size:1rem}.subj span{font-size:.78rem;color:var(--mut)}
+.subj>div{border-left:4px solid;padding:8px 10px;background:var(--soft);border-radius:8px}
+.subj b{display:block;font-size:1rem}.subj span{font-size:.78rem;color:var(--mut);line-height:1.35;display:block;margin-top:1px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
-.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;padding:7px 13px;font-size:.82rem;cursor:pointer;font-family:inherit}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;padding:7px 13px;font-size:.82rem;cursor:pointer;font-family:inherit;transition:all .15s}
+.chip:hover{border-color:var(--mut)}
 .chip.on{background:var(--acc);color:var(--accink);border-color:var(--acc)}
-label{display:block;font-size:.78rem;color:var(--mut);margin:10px 0 6px}
-input[type=number],input[type=text]{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-size:.95rem;font-family:inherit}
-.go{width:100%;margin-top:14px;padding:12px;border:0;border-radius:10px;background:var(--acc);color:var(--accink);font-size:.92rem;font-weight:600;cursor:pointer}
+label{display:block;font-size:.78rem;color:var(--mut);margin:10px 0 6px;font-weight:500}
+input[type=number],input[type=text]{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink);font-size:.95rem;font-family:inherit;transition:border-color .15s}
+input:focus{outline:0;border-color:var(--acc)}
+.go{width:100%;margin-top:14px;padding:12px;border:0;border-radius:10px;background:var(--acc);color:var(--accink);font-size:.92rem;font-weight:600;cursor:pointer;transition:opacity .15s}
+.go:hover{opacity:.88}
 .week{display:flex;gap:6px;align-items:flex-end;height:90px}
 .week div{flex:1;text-align:center;font-size:.68rem;color:var(--mut)}
-.week i{display:block;background:var(--acc);border-radius:4px 4px 0 0;margin-bottom:3px;min-height:2px}
-.log{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line);font-size:.85rem}
+.week i{display:block;background:var(--acc);border-radius:4px 4px 0 0;margin-bottom:4px;min-height:2px;transition:height .25s}
+.log{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line);font-size:.85rem}
 .log:first-of-type{border-top:0}
-.log .d{width:10px;height:10px;border-radius:50%;flex:none}
-.log .t{flex:1}.log .t small{display:block;color:var(--mut)}
-.x{background:none;border:0;color:var(--mut);font-size:1.05rem;cursor:pointer}
-.tgt{width:70px;display:inline-block;padding:4px 8px}
-.empty{color:var(--mut);font-size:.85rem}
-.mod{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden}
-.mod summary{padding:11px 13px;cursor:pointer;display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:.95rem}
-.mod summary span{color:var(--mut);font-weight:400;font-size:.8rem}
-.trow{padding:10px 14px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:.85rem}
-.tn{flex:1 1 100%}
-.rsel{padding:6px 8px;border-radius:8px;border:1px solid var(--line);border-left-width:6px;background:var(--bg);color:var(--ink);font-family:inherit;font-size:.82rem}
-.r1{border-left-color:#8A90A6}.r2{border-left-color:#D0504A}.r3{border-left-color:#E0A030}.r4{border-left-color:#8A63C9}.r5{border-left-color:#2E9E6A}
-.ck{display:inline-flex;gap:5px;align-items:center;margin:0;font-size:.8rem;color:var(--ink)}
-.pp{margin-left:auto;font-size:.8rem;color:var(--mut)}
-.warn{flex:1 1 100%;color:#D0504A;font-size:.74rem}
+.log .d{width:8px;height:8px;border-radius:50%;flex:none}
+.log .t{flex:1;min-width:0}.log .t small{display:block;color:var(--mut);font-size:.78rem;margin-top:1px}
+.x{background:none;border:0;color:var(--mut);font-size:1.05rem;cursor:pointer;padding:2px 6px;border-radius:6px;transition:background .15s,color .15s}
+.x:hover{background:var(--soft);color:var(--ink)}
+.tgt{width:70px;display:inline-block;padding:4px 8px;font-size:.82rem}
+.empty{color:var(--mut);font-size:.85rem;margin:0}
+.mod{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden;box-shadow:var(--shadow);transition:box-shadow .15s}
+.mod summary{padding:12px 14px;cursor:pointer;display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:.92rem;list-style:none}
+.mod summary::-webkit-details-marker{display:none}
+.mod summary::after{content:'+';position:absolute;right:14px;color:var(--mut);font-weight:400;font-size:1.1rem}
+.mod[open] summary::after{content:'−'}
+.mod summary{position:relative}
+.mod summary .mtop{display:flex;justify-content:space-between;gap:8px;padding-right:20px}
+.mod summary .mtop span{color:var(--mut);font-weight:400;font-size:.8rem;flex:none}
+.mod summary .mbar{height:4px;background:var(--soft);border-radius:3px;overflow:hidden}
+.mod summary .mbar i{display:block;height:100%;background:#2E9E6A;border-radius:3px;transition:width .25s}
+.trow{padding:12px 14px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-size:.85rem}
+.tn{flex:1 1 100%;font-weight:500}
+.rsel{padding:6px 8px;border-radius:8px;border:1px solid var(--line);border-left-width:6px;background:var(--soft);color:var(--ink);font-family:inherit;font-size:.82rem;cursor:pointer}
+.r0{border-left-color:var(--line)}.r1{border-left-color:#8A90A6}.r2{border-left-color:#D0504A}.r3{border-left-color:#E0A030}.r4{border-left-color:#8A63C9}.r5{border-left-color:#2E9E6A}
+.ck{display:inline-flex;gap:6px;align-items:center;margin:0;font-size:.8rem;color:var(--ink);cursor:pointer;user-select:none}
+.ck input{accent-color:var(--acc);width:15px;height:15px;cursor:pointer}
+.pp{margin-left:auto;font-size:.8rem;color:var(--mut);display:flex;align-items:center;gap:2px}
+.warn{flex:1 1 100%;color:#D0504A;font-size:.74rem;margin-top:-2px}
+
+/* Study progress ring */
+.ring-row{display:flex;align-items:center;gap:18px}
+.ring{position:relative;width:104px;height:104px;flex:none}
+.ring svg{width:100%;height:100%;display:block}
+.ring .bg{stroke:var(--soft);stroke-width:5;fill:none}
+.ring .fg{stroke:var(--acc);stroke-width:5;fill:none;stroke-linecap:round;transition:stroke-dasharray .4s}
+.ring .val{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;font-size:1.1rem;letter-spacing:-.01em}
+.ring .val small{font-size:.68rem;color:var(--mut);font-weight:400;letter-spacing:0;margin-top:-1px}
+.ring-info{flex:1;min-width:0}
+.ring-info .line{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;font-size:.85rem;color:var(--mut)}
+.ring-info .line b{color:var(--ink);font-weight:600}
+.ring-info .line .tgt{width:56px;text-align:center;padding:3px 6px;font-size:.82rem}
+
+/* Summary card */
+.summary{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:16px;box-shadow:var(--shadow)}
+.summary .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:12px}
+.summary .top h2{margin:0}
+.summary .top .pct{font-size:1.3rem;font-weight:700;letter-spacing:-.01em}
+.summary .top .pct small{font-size:.78rem;color:var(--mut);font-weight:400;margin-left:4px}
+.summary .legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.summary .lg{display:inline-flex;align-items:center;gap:6px;font-size:.8rem;color:var(--mut);padding:4px 10px;border-radius:14px;background:var(--soft)}
+.summary .lg .dot{width:8px;height:8px;border-radius:50%;flex:none}
+.summary .lg b{color:var(--ink);font-weight:600}
+.summary .subj-bars{display:grid;grid-template-columns:1fr;gap:10px;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+@media(min-width:700px){.summary .subj-bars{grid-template-columns:repeat(3,1fr);gap:14px}}
+.summary .sb{font-size:.82rem}
+.summary .sb .h{display:flex;justify-content:space-between;margin-bottom:5px}
+.summary .sb .h span:last-child{color:var(--mut)}
+.summary .sb .b{height:5px;background:var(--soft);border-radius:3px;overflow:hidden}
+.summary .sb .b i{display:block;height:100%;border-radius:3px;transition:width .3s}
+
+/* Filter chips */
+.filters{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:16px}
+.filters .chip{padding:6px 12px;font-size:.8rem;display:inline-flex;align-items:center;gap:6px}
+.filters .chip .n{font-size:.72rem;opacity:.7}
+.filters .chip .dot{width:7px;height:7px;border-radius:50%;flex:none}
 </style>
 </head>
 <body>
@@ -97,16 +149,70 @@ econ:[
 ['13 Fiscal policy and supply-side policies','Fiscal policy|The national debt|Supply-side policies|The role of the state in the economy'],
 ['14 The international economy','Globalisation|Trade|The balance of payments|Exchange rates|Economic and monetary union|The impact of international economic developments']
 ]};
-var RATE=['—','Not taught yet','Red','Amber','Purple','Green'],BOARD={chem:'OCR A',maths:'Edexcel',econ:'AQA'},OPEN={};
+var RATE=['—','Not taught yet','Red','Amber','Purple','Green'],BOARD={chem:'OCR A',maths:'Edexcel',econ:'AQA'},OPEN={},FILTER='all';
 function T2(id){return S.topics[id]||(S.topics[id]={})}
-function tcount(){var n=0,g=0;Object.keys(DATA).forEach(function(k){DATA[k].forEach(function(m,mi){m[1].split('|').forEach(function(t,ti){n++;var d=S.topics[k+'-'+mi+'-'+ti]||{};if(d.r===5&&d.u&&d.e)g++})})});return{n:n,g:g}}
-function topics(){var h='<a class="back" href="#study">← Study</a><h1>Topics</h1><p class="sub">Rate each topic. Green only counts once both boxes are ticked.</p>';
-Object.keys(DATA).forEach(function(k){h+='<h2 style="margin-top:18px">'+SUBJ[k][0]+' <span class="empty">· '+BOARD[k]+'</span></h2>';
-DATA[k].forEach(function(m,mi){var ts=m[1].split('|'),g=0,rows='';
-ts.forEach(function(t,ti){var id=k+'-'+mi+'-'+ti,d=S.topics[id]||{},r=d.r||0,ok=r===5&&d.u&&d.e;if(ok)g++;
-rows+='<div class="trow"><div class="tn">'+esc(t)+'</div><select class="rsel r'+r+'" data-t="'+id+'" data-f="r">'+RATE.map(function(x,i){return '<option value="'+i+'"'+(i===r?' selected':'')+'>'+x+'</option>'}).join('')+'</select><label class="ck"><input type="checkbox" data-t="'+id+'" data-f="u"'+(d.u?' checked':'')+'>Understood</label><label class="ck"><input type="checkbox" data-t="'+id+'" data-f="e"'+(d.e?' checked':'')+'>Exam Qs</label><span class="pp">Papers <button class="x" data-pp="'+id+'" data-d="-1">−</button> '+(d.p||0)+' <button class="x" data-pp="'+id+'" data-d="1">+</button></span>'+(r===5&&!ok?'<div class="warn">Green needs both boxes ticked</div>':'')+'</div>'});
-h+='<details class="mod" data-k="'+k+mi+'"'+(OPEN[k+mi]?' open':'')+'><summary>'+esc(m[0])+'<span>'+g+'/'+ts.length+' green</span></summary>'+rows+'</details>'})});
-return h}
+function counts(){
+  var c={total:0,g:0,p:0,a:0,r:0,n:0,u:0,cg:0},per={};
+  Object.keys(DATA).forEach(function(k){
+    per[k]={total:0,g:0};
+    DATA[k].forEach(function(m,mi){
+      m[1].split('|').forEach(function(t,ti){
+        c.total++;per[k].total++;
+        var d=S.topics[k+'-'+mi+'-'+ti]||{},rv=d.r||0;
+        if(rv===5){c.g++;if(d.u&&d.e){c.cg++;per[k].g++}}
+        else if(rv===4)c.p++;else if(rv===3)c.a++;else if(rv===2)c.r++;else if(rv===1)c.n++;else c.u++;
+      });
+    });
+  });
+  return {c:c,per:per};
+}
+function matches(rv){return FILTER==='all'?true:FILTER==='green'?rv===5:rv===parseInt(FILTER,10)}
+function topics(){
+  var s=counts(),c=s.c;
+  var h='<a class="back" href="#study">← Study</a><h1>Topics</h1><p class="sub">Rate each topic. Green only counts once both boxes are ticked.</p>';
+  // summary card
+  h+='<div class="summary"><div class="top"><h2>Overall progress</h2><div class="pct">'+Math.round(c.cg/c.total*100)+'%<small>green</small></div></div>';
+  h+='<div class="bar"><i style="width:'+(c.cg/c.total*100)+'%;background:#2E9E6A"></i></div>';
+  h+='<div class="legend">';
+  h+='<span class="lg"><span class="dot" style="background:#2E9E6A"></span>Green <b>'+c.cg+'</b></span>';
+  h+='<span class="lg"><span class="dot" style="background:#8A63C9"></span>Purple <b>'+c.p+'</b></span>';
+  h+='<span class="lg"><span class="dot" style="background:#E0A030"></span>Amber <b>'+c.a+'</b></span>';
+  h+='<span class="lg"><span class="dot" style="background:#D0504A"></span>Red <b>'+c.r+'</b></span>';
+  h+='<span class="lg"><span class="dot" style="background:#8A90A6"></span>Not taught <b>'+c.n+'</b></span>';
+  h+='<span class="lg"><span class="dot" style="background:var(--line)"></span>Not rated <b>'+c.u+'</b></span>';
+  h+='</div>';
+  h+='<div class="subj-bars">';
+  Object.keys(SUBJ).forEach(function(k){
+    var p=s.per[k];
+    h+='<div class="sb"><div class="h"><span><b>'+SUBJ[k][0]+'</b> · '+BOARD[k]+'</span><span>'+p.g+' / '+p.total+'</span></div><div class="b"><i style="width:'+(p.total?p.g/p.total*100:0)+'%;background:'+SUBJ[k][1]+'"></i></div></div>';
+  });
+  h+='</div></div>';
+  // filters
+  var f=[['all','All',c.total],['2','Red',c.r],['3','Amber',c.a],['4','Purple',c.p],['green','Green',c.cg],['1','Not taught',c.n],['0','Not rated',c.u]];
+  h+='<div class="filters">';
+  f.forEach(function(x){
+    var col=x[0]==='2'?'#D0504A':x[0]==='3'?'#E0A030':x[0]==='4'?'#8A63C9':x[0]==='green'?'#2E9E6A':x[0]==='1'?'#8A90A6':'var(--line)';
+    h+='<button class="chip'+(FILTER===x[0]?' on':'')+'" data-filter="'+x[0]+'">'+(x[0]!=='all'?'<span class="dot" style="background:'+col+'"></span>':'')+x[1]+' <span class="n">'+x[2]+'</span></button>';
+  });
+  h+='</div>';
+  // subjects/modules
+  Object.keys(DATA).forEach(function(k){
+    h+='<h2 style="margin-top:18px">'+SUBJ[k][0]+' <span class="empty" style="font-weight:400">· '+BOARD[k]+'</span></h2>';
+    DATA[k].forEach(function(m,mi){
+      var ts=m[1].split('|'),g=0,rows='',visible=0;
+      ts.forEach(function(t,ti){
+        var id=k+'-'+mi+'-'+ti,d=S.topics[id]||{},r=d.r||0,ok=r===5&&d.u&&d.e;
+        if(ok)g++;
+        if(!matches(r))return;
+        visible++;
+        rows+='<div class="trow"><div class="tn">'+esc(t)+'</div><select class="rsel r'+r+'" data-t="'+id+'" data-f="r">'+RATE.map(function(x,i){return '<option value="'+i+'"'+(i===r?' selected':'')+'>'+x+'</option>'}).join('')+'</select><label class="ck"><input type="checkbox" data-t="'+id+'" data-f="u"'+(d.u?' checked':'')+'>Understood</label><label class="ck"><input type="checkbox" data-t="'+id+'" data-f="e"'+(d.e?' checked':'')+'>Exam Qs</label><span class="pp">Papers <button class="x" data-pp="'+id+'" data-d="-1">−</button> '+(d.p||0)+' <button class="x" data-pp="'+id+'" data-d="1">+</button></span>'+(r===5&&!ok?'<div class="warn">Green needs both boxes ticked</div>':'')+'</div>';
+      });
+      if(!visible)return;
+      h+='<details class="mod" data-k="'+k+mi+'"'+(OPEN[k+mi]?' open':'')+'><summary><div class="mtop"><span style="color:var(--ink);font-weight:600">'+esc(m[0])+'</span><span>'+g+'/'+ts.length+' green</span></div><div class="mbar"><i style="width:'+(g/ts.length*100)+'%"></i></div></summary>'+rows+'</details>';
+    });
+  });
+  return h;
+}
 document.addEventListener('toggle',function(e){var d=e.target;if(d.dataset&&d.dataset.k)OPEN[d.dataset.k]=d.open},true);
 var S={sessions:[],target:10,topics:{}},form={subj:'maths',type:'Past paper',mins:60,note:''};
 try{var r=localStorage.getItem(KEY);if(r){var p=JSON.parse(r);if(p&&p.sessions){S.sessions=p.sessions;S.target=p.target||10;S.topics=p.topics||{}}}}catch(e){}
@@ -127,19 +233,29 @@ var days=['M','T','W','T','F','S','S'],ws=wkStart(),per=[0,0,0,0,0,0,0];
 S.sessions.forEach(function(s){if(s.ts>=ws){var i=Math.floor((s.ts-ws)/864e5);if(i>=0&&i<7)per[i]+=s.mins}});
 var mx=Math.max.apply(null,per.concat([60]));
 var h='<a class="back" href="#home">← Back</a><h1>Study</h1><p class="sub">Log a session after you finish it.</p>';
-h+='<div class="card"><div class="row"><span class="big-n">'+hrs(w.t)+'h</span><span>target <input class="tgt" id="tgt" type="number" min="1" max="60" value="'+S.target+'">h</span></div><div class="bar"><i style="width:'+pct+'%"></i></div><p class="empty" style="margin:8px 0 0">Streak: '+streak()+' day'+(streak()===1?'':'s')+'</p></div>';
+// ring card
+h+='<div class="card"><div class="ring-row">';
+h+='<div class="ring"><svg viewBox="0 0 44 44"><circle class="bg" cx="22" cy="22" r="18"/><circle class="fg" cx="22" cy="22" r="18" pathLength="100" stroke-dasharray="'+pct.toFixed(1)+' 100" transform="rotate(-90 22 22)"/></svg><div class="val">'+hrs(w.t)+'h<small>of '+S.target+'h</small></div></div>';
+h+='<div class="ring-info"><div class="line"><span>Weekly target</span><input class="tgt" id="tgt" type="number" min="1" max="60" value="'+S.target+'"></div><div class="line"><span>Streak</span><b>'+streak()+' day'+(streak()===1?'':'s')+'</b></div><div class="line"><span>Sessions this week</span><b>'+S.sessions.filter(function(x){return x.ts>=ws}).length+'</b></div></div>';
+h+='</div></div>';
+// subjects
 h+='<div class="card"><div class="subj">';
 Object.keys(SUBJ).forEach(function(k){h+='<div style="border-color:'+SUBJ[k][1]+'"><b>'+hrs(w.by[k])+'h</b><span>'+SUBJ[k][0]+'<br>'+w.pp[k]+'/2 papers</span></div>'});
-var tc=tcount();h+='</div></div><a class="tile big" href="#topics" style="margin-bottom:14px"><span class="ic">🗂️</span><b>Topics</b><small>'+tc.g+' of '+tc.n+' topics green · rate topics, tick practice, count papers</small></a><div class="card"><h2>Log a session</h2><div class="chips">';
+var s=counts();h+='</div></div><a class="tile big" href="#topics" style="margin-bottom:14px"><span class="ic">🗂️</span><b>Topics</b><small>'+s.c.cg+' of '+s.c.total+' topics green · '+Math.round(s.c.cg/s.c.total*100)+'% complete</small></a>';
+// log form
+h+='<div class="card"><h2>Log a session</h2><div class="chips">';
 Object.keys(SUBJ).forEach(function(k){h+='<button class="chip'+(form.subj===k?' on':'')+'" data-subj="'+k+'">'+SUBJ[k][0]+'</button>'});
 h+='</div><div class="chips">';
 TYPES.forEach(function(t){h+='<button class="chip'+(form.type===t?' on':'')+'" data-type="'+t+'">'+t+'</button>'});
 h+='</div><label>Minutes</label><div class="chips">';
 [15,30,45,60,90,120].forEach(function(m){h+='<button class="chip'+(form.mins===m?' on':'')+'" data-mins="'+m+'">'+m+'</button>'});
 h+='</div><input id="mins" type="number" min="1" max="600" value="'+form.mins+'"><label>Note (optional)</label><input id="note" type="text" placeholder="e.g. Paper 1 section B, integration" value="'+esc(form.note)+'"><button class="go" id="add">Add session</button></div>';
+// week chart
 h+='<div class="card"><h2>This week</h2><div class="week">';
 per.forEach(function(m,i){h+='<div><i style="height:'+Math.round(m/mx*70)+'px"></i>'+days[i]+'</div>'});
-h+='</div></div><div class="card"><h2>Recent sessions</h2>';
+h+='</div></div>';
+// recent
+h+='<div class="card"><h2>Recent sessions</h2>';
 var rec=S.sessions.slice().sort(function(a,b){return b.ts-a.ts}).slice(0,10);
 if(!rec.length)h+='<p class="empty">Nothing logged yet.</p>';
 rec.forEach(function(s){var d=new Date(s.ts);h+='<div class="log"><span class="d" style="background:'+SUBJ[s.subj][1]+'"></span><span class="t">'+SUBJ[s.subj][0]+' · '+esc(s.type)+' · '+s.mins+' min<small>'+d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+(s.note?' · '+esc(s.note):'')+'</small></span><button class="x" data-del="'+s.id+'" aria-label="Delete session">×</button></div>'});
@@ -147,6 +263,7 @@ return h+'</div>'}
 function render(){var h=location.hash.slice(1)||'home',a=document.getElementById('app');
 a.innerHTML=h==='study'?study():h==='topics'?topics():h==='prayer'?stub('Prayer'):h==='exercise'?stub('Exercise'):home()}
 document.addEventListener('click',function(e){var t=e.target;if(!t.dataset)return;
+if(t.dataset.filter){FILTER=t.dataset.filter;render();return}
 if(t.dataset.subj){form.subj=t.dataset.subj;keep();render()}
 else if(t.dataset.type){form.type=t.dataset.type;keep();render()}
 else if(t.dataset.mins){form.mins=+t.dataset.mins;form.note=(document.getElementById('note')||{}).value||'';render()}
