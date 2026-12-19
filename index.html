@@ -12,7 +12,8 @@
 *{box-sizing:border-box}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.45}
-.wrap{max-width:720px;margin:0 auto;padding:24px 16px 60px}
+.wrap{max-width:1100px;margin:0 auto;padding:24px 16px 60px}
+@media(min-width:900px){#app{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;align-items:start}#app>h1,#app>.sub,#app>.back,#app>h2,#app>.tiles{grid-column:1/-1}.tiles{grid-template-columns:repeat(3,1fr)}.tiles .tile.big{grid-column:auto}}
 h1{font-size:1.7rem;margin:0 0 4px}h2{font-size:1.05rem;margin:0 0 10px}
 .sub{color:var(--mut);margin:0 0 20px;font-size:.95rem}
 .back{display:inline-block;color:var(--mut);text-decoration:none;font-size:.9rem;margin-bottom:12px}
