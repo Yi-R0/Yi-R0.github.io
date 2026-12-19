@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <title>Tracker</title>
-<meta name="claude:search" content="A personal tracker with a home screen of tappable sections. The Study section logs revision sessions for Maths, Chemistry and Economics, shows weekly hours against a target, a streak and a seven-day chart. Other sections such as Prayer and Exercise are placeholders for now. Similar to a habit tracker or study log.">
+<meta name="claude:search" content="A personal tracker with a home screen of tappable sections. The Study section logs revision sessions for Maths, Chemistry and Economics, shows weekly hours against a target, a streak and a seven-day chart. A Topics page lists every topic for each subject with a red, amber, purple or green rating, tick boxes and past-paper counts. Other sections such as Prayer and Exercise are placeholders for now. Similar to a habit tracker or study log.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{--bg:#F4F5F9;--card:#fff;--ink:#1B2439;--mut:#6B7185;--line:#E2E4EC;--maths:#2F6FA8;--chem:#2E8A66;--econ:#B4862B;--acc:#1B2439;--accink:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -46,6 +46,16 @@ input[type=number],input[type=text]{width:100%;padding:9px 11px;border:1px solid
 .x{background:none;border:0;color:var(--mut);font-size:1.1rem;cursor:pointer}
 .tgt{width:70px;display:inline-block;padding:4px 8px}
 .empty{color:var(--mut);font-size:.9rem}
+.mod{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden}
+.mod summary{padding:12px 14px;cursor:pointer;display:flex;justify-content:space-between;gap:8px;font-weight:600}
+.mod summary span{color:var(--mut);font-weight:400;font-size:.85rem}
+.trow{padding:10px 14px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:.9rem}
+.tn{flex:1 1 100%}
+.rsel{padding:6px 8px;border-radius:8px;border:1px solid var(--line);border-left-width:6px;background:var(--bg);color:var(--ink);font-family:inherit}
+.r1{border-left-color:#8A90A6}.r2{border-left-color:#D0504A}.r3{border-left-color:#E0A030}.r4{border-left-color:#8A63C9}.r5{border-left-color:#2E9E6A}
+.ck{display:inline-flex;gap:5px;align-items:center;margin:0;font-size:.85rem;color:var(--ink)}
+.pp{margin-left:auto;font-size:.85rem;color:var(--mut)}
+.warn{flex:1 1 100%;color:#D0504A;font-size:.78rem}
 </style>
 </head>
 <body>
@@ -54,13 +64,25 @@ input[type=number],input[type=text]{width:100%;padding:9px 11px;border:1px solid
 (function(){
 var KEY='tracker-v1',SUBJ={maths:['Maths','var(--maths)'],chem:['Chemistry','var(--chem)'],econ:['Economics','var(--econ)']};
 var TYPES=['Past paper','Flashcards','Notes','Topic review'];
-var S={sessions:[],target:10},form={subj:'maths',type:'Past paper',mins:60,note:''};
-try{var r=localStorage.getItem(KEY);if(r){var p=JSON.parse(r);if(p&&p.sessions){S.sessions=p.sessions;S.target=p.target||10}}}catch(e){}
+var DATA={chem:[['Module 1 · Practical skills','1.1 Practical skills in the written exam|1.2 Practical endorsement skills'],['Module 2 · Foundations in chemistry','2.1.1 Atoms and isotopes|2.1.2 Compounds, formulae and equations|2.1.3 Amount of substance|2.1.4 Acids|2.1.5 Redox|2.2.1 Electron structure|2.2.2 Bonding and structure'],['Module 3 · Periodic table and energy','3.1.1 Periodicity|3.1.2 Group 2|3.1.3 Halogens|3.1.4 Qualitative analysis|3.2.1 Enthalpy changes|3.2.2 Reaction rates and equilibrium'],['Module 4 · Core organic chemistry','4.1.1 Basic organic concepts|4.1.2 Alkanes|4.1.3 Alkenes|4.2.1 Alcohols|4.2.2 Haloalkanes|4.2.3 Organic synthesis|4.2.4 Analytical techniques (IR and MS)'],['Module 5 · Physical chemistry and transition elements','5.1.1 How fast|5.1.2 How far|5.1.3 Acids, bases and buffers|5.2.1 Lattice enthalpy|5.2.2 Enthalpy and entropy|5.2.3 Redox and electrode potentials|5.3.1 Transition elements|5.3.2 Qualitative analysis of ions'],['Module 6 · Organic chemistry and analysis','6.1.1 Aromatic compounds|6.1.2 Carbonyl compounds|6.1.3 Carboxylic acids and esters|6.2.1 Amines|6.2.2 Amino acids, amides and chirality|6.2.3 Polymers|6.2.4 Carbon–carbon bond formation|6.2.5 Organic synthesis|6.3.1 Chromatography and qualitative analysis|6.3.2 Spectroscopy']],maths:[['Pure','1 Proof|2 Algebra and functions|3 Coordinate geometry|4 Sequences and series|5 Trigonometry|6 Exponentials and logarithms|7 Differentiation|8 Integration|9 Numerical methods|10 Vectors'],['Statistics','1 Statistical sampling|2 Data presentation and interpretation|3 Probability|4 Statistical distributions|5 Hypothesis testing'],['Mechanics','6 Quantities and units|7 Kinematics|8 Forces and Newton’s laws|9 Moments']],econ:[['Paper 1 · Markets and market failure','3.1 Methodology and the economic problem|3.2 Individual decision making|3.3 Price determination|3.4 Production, costs and revenue|3.5 Competition and monopoly|3.6 The labour market|3.7 Income and wealth distribution|3.8 Market failure and intervention'],['Paper 2 · National and international economy','3.9 Measuring macro performance|3.10 How the macroeconomy works|3.11 Economic performance|3.12 Financial markets and monetary policy|3.13 Fiscal and supply-side policy|3.14 The international economy']]};
+var RATE=['—','Not taught yet','Red','Amber','Purple','Green'],BOARD={chem:'OCR A',maths:'Edexcel',econ:'AQA'},OPEN={};
+function T2(id){return S.topics[id]||(S.topics[id]={})}
+function tcount(){var n=0,g=0;Object.keys(DATA).forEach(function(k){DATA[k].forEach(function(m,mi){m[1].split('|').forEach(function(t,ti){n++;var d=S.topics[k+'-'+mi+'-'+ti]||{};if(d.r===5&&d.u&&d.e)g++})})});return{n:n,g:g}}
+function topics(){var h='<a class="back" href="#study">← Study</a><h1>Topics</h1><p class="sub">Rate each topic. Green only counts once both boxes are ticked.</p>';
+Object.keys(DATA).forEach(function(k){h+='<h2 style="margin-top:18px">'+SUBJ[k][0]+' <span class="empty">· '+BOARD[k]+'</span></h2>';
+DATA[k].forEach(function(m,mi){var ts=m[1].split('|'),g=0,rows='';
+ts.forEach(function(t,ti){var id=k+'-'+mi+'-'+ti,d=S.topics[id]||{},r=d.r||0,ok=r===5&&d.u&&d.e;if(ok)g++;
+rows+='<div class="trow"><div class="tn">'+esc(t)+'</div><select class="rsel r'+r+'" data-t="'+id+'" data-f="r">'+RATE.map(function(x,i){return '<option value="'+i+'"'+(i===r?' selected':'')+'>'+x+'</option>'}).join('')+'</select><label class="ck"><input type="checkbox" data-t="'+id+'" data-f="u"'+(d.u?' checked':'')+'>Understood</label><label class="ck"><input type="checkbox" data-t="'+id+'" data-f="e"'+(d.e?' checked':'')+'>Exam Qs</label><span class="pp">Papers <button class="x" data-pp="'+id+'" data-d="-1">−</button> '+(d.p||0)+' <button class="x" data-pp="'+id+'" data-d="1">+</button></span>'+(r===5&&!ok?'<div class="warn">Green needs both boxes ticked</div>':'')+'</div>'});
+h+='<details class="mod" data-k="'+k+mi+'"'+(OPEN[k+mi]?' open':'')+'><summary>'+esc(m[0])+'<span>'+g+'/'+ts.length+' green</span></summary>'+rows+'</details>'})});
+return h}
+document.addEventListener('toggle',function(e){var d=e.target;if(d.dataset&&d.dataset.k)OPEN[d.dataset.k]=d.open},true);
+var S={sessions:[],target:10,topics:{}},form={subj:'maths',type:'Past paper',mins:60,note:''};
+try{var r=localStorage.getItem(KEY);if(r){var p=JSON.parse(r);if(p&&p.sessions){S.sessions=p.sessions;S.target=p.target||10;S.topics=p.topics||{}}}}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function wkStart(){var d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getTime()}
 function hrs(m){return (m/60).toFixed(1)}
-function weekMins(){var w=wkStart(),t=0,by={maths:0,chem:0,econ:0};S.sessions.forEach(function(s){if(s.ts>=w){t+=s.mins;by[s.subj]+=s.mins}});return{t:t,by:by}}
+function weekMins(){var w=wkStart(),t=0,by={maths:0,chem:0,econ:0},pp={maths:0,chem:0,econ:0};S.sessions.forEach(function(s){if(s.ts>=w){t+=s.mins;by[s.subj]+=s.mins;if(s.type==='Past paper')pp[s.subj]++}});return{t:t,by:by,pp:pp}}
 function streak(){var days={};S.sessions.forEach(function(s){var d=new Date(s.ts);d.setHours(0,0,0,0);days[d.getTime()]=1});var d=new Date();d.setHours(0,0,0,0);if(!days[d.getTime()])d.setDate(d.getDate()-1);var n=0;while(days[d.getTime()]){n++;d.setDate(d.getDate()-1)}return n}
 function home(){var w=weekMins();
 return '<h1>Tracker</h1><p class="sub">Pick a section.</p><div class="tiles">'
@@ -75,8 +97,8 @@ var mx=Math.max.apply(null,per.concat([60]));
 var h='<a class="back" href="#home">← Back</a><h1>Study</h1><p class="sub">Log a session after you finish it.</p>';
 h+='<div class="card"><div class="row"><span class="big-n">'+hrs(w.t)+'h</span><span>target <input class="tgt" id="tgt" type="number" min="1" max="60" value="'+S.target+'">h</span></div><div class="bar"><i style="width:'+pct+'%"></i></div><p class="empty" style="margin:8px 0 0">Streak: '+streak()+' day'+(streak()===1?'':'s')+'</p></div>';
 h+='<div class="card"><div class="subj">';
-Object.keys(SUBJ).forEach(function(k){h+='<div style="border-color:'+SUBJ[k][1]+'"><b>'+hrs(w.by[k])+'h</b><span>'+SUBJ[k][0]+'</span></div>'});
-h+='</div></div><div class="card"><h2>Log a session</h2><div class="chips">';
+Object.keys(SUBJ).forEach(function(k){h+='<div style="border-color:'+SUBJ[k][1]+'"><b>'+hrs(w.by[k])+'h</b><span>'+SUBJ[k][0]+'<br>'+w.pp[k]+'/2 papers</span></div>'});
+var tc=tcount();h+='</div></div><a class="tile big" href="#topics" style="margin-bottom:14px"><span class="ic">🗂️</span><b>Topics</b><small>'+tc.g+' of '+tc.n+' topics green · rate topics, tick practice, count papers</small></a><div class="card"><h2>Log a session</h2><div class="chips">';
 Object.keys(SUBJ).forEach(function(k){h+='<button class="chip'+(form.subj===k?' on':'')+'" data-subj="'+k+'">'+SUBJ[k][0]+'</button>'});
 h+='</div><div class="chips">';
 TYPES.forEach(function(t){h+='<button class="chip'+(form.type===t?' on':'')+'" data-type="'+t+'">'+t+'</button>'});
@@ -91,17 +113,18 @@ if(!rec.length)h+='<p class="empty">Nothing logged yet.</p>';
 rec.forEach(function(s){var d=new Date(s.ts);h+='<div class="log"><span class="d" style="background:'+SUBJ[s.subj][1]+'"></span><span class="t">'+SUBJ[s.subj][0]+' · '+esc(s.type)+' · '+s.mins+' min<small>'+d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+(s.note?' · '+esc(s.note):'')+'</small></span><button class="x" data-del="'+s.id+'" aria-label="Delete session">×</button></div>'});
 return h+'</div>'}
 function render(){var h=location.hash.slice(1)||'home',a=document.getElementById('app');
-a.innerHTML=h==='study'?study():h==='prayer'?stub('Prayer'):h==='exercise'?stub('Exercise'):home();window.scrollTo(0,0)}
+a.innerHTML=h==='study'?study():h==='topics'?topics():h==='prayer'?stub('Prayer'):h==='exercise'?stub('Exercise'):home()}
 document.addEventListener('click',function(e){var t=e.target;if(!t.dataset)return;
 if(t.dataset.subj){form.subj=t.dataset.subj;keep();render()}
 else if(t.dataset.type){form.type=t.dataset.type;keep();render()}
 else if(t.dataset.mins){form.mins=+t.dataset.mins;form.note=(document.getElementById('note')||{}).value||'';render()}
 else if(t.dataset.del){S.sessions=S.sessions.filter(function(s){return String(s.id)!==t.dataset.del});save();keep();render()}
+else if(t.dataset.pp){var o=T2(t.dataset.pp);o.p=Math.max(0,(o.p||0)+(+t.dataset.d));save();render()}
 else if(t.id==='add'){var m=parseInt(document.getElementById('mins').value,10);if(!(m>0))return;
 S.sessions.push({id:Date.now(),ts:Date.now(),subj:form.subj,type:form.type,mins:m,note:document.getElementById('note').value.trim()});save();form.note='';render()}});
 function keep(){var n=document.getElementById('note'),m=document.getElementById('mins');if(n)form.note=n.value;if(m&&+m.value>0)form.mins=+m.value}
-document.addEventListener('change',function(e){if(e.target.id==='tgt'){var v=parseInt(e.target.value,10);if(v>0){S.target=v;save();render()}}});
-window.addEventListener('hashchange',render);render();
+document.addEventListener('change',function(e){if(e.target.id==='tgt'){var v=parseInt(e.target.value,10);if(v>0){S.target=v;save();render()}}else if(e.target.dataset.t){var o=T2(e.target.dataset.t),f=e.target.dataset.f;o[f]=f==='r'?+e.target.value:e.target.checked;save();render()}});
+window.addEventListener('hashchange',function(){render();window.scrollTo(0,0)});render();
 })();
 </script>
 </body>
